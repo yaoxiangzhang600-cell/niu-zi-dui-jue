@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>牛仔对决 - 6个弹巢1发子弹</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#1a1208;color:#f5e6c8;font-family:"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at 50% 0%,#8a5a1e 0%,#4a2c0d 45%,#1a1208 100%)}
+.dust{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.dust i{position:absolute;bottom:-10px;border-radius:50%;background:rgba(230,190,120,.5);animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(0);opacity:0}10%{opacity:.8}to{transform:translateY(-105vh) translateX(40px);opacity:0}}
+.screen{display:none;position:relative;z-index:2;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.screen.active{display:flex}
+h1{font-size:52px;letter-spacing:8px;color:#ffd76a;text-shadow:0 0 24px rgba(255,150,0,.6),0 4px 0 #7a3c00;margin-bottom:6px}
+.subtitle{font-size:17px;color:#e8c88a;margin-bottom:8px}
+.tag{font-size:15px;color:#ffb347;margin-bottom:26px}
+.btn{display:block;width:min(320px,86vw);margin:10px auto;padding:15px 20px;font-size:19px;font-weight:700;color:#2a1a05;background:linear-gradient(#ffd76a,#e8a93c);border:2px solid #8a5a1e;border-radius:12px;cursor:pointer;box-shadow:0 4px 0 #7a3c00}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.ghost{background:transparent;color:#ffd76a;border:2px solid #ffd76a;box-shadow:none}
+.btn.small{width:auto;display:inline-block;padding:9px 18px;font-size:15px;margin:6px}
+.shotbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+.shotbtn{width:104px;padding:13px 4px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(#b33a1e,#7d1f0d);border:2px solid #ff9a5c;border-radius:12px;cursor:pointer}
+.shotbtn:disabled{opacity:.35;cursor:not-allowed}
+.shotbtn small{display:block;font-size:12px;font-weight:400;color:#ffd76a;margin-top:3px}
+.shotbtn:active:not(:disabled){transform:scale(.96)}
+.card{background:rgba(0,0,0,.45);border:1px solid rgba(255,215,106,.4);border-radius:16px;padding:18px;width:min(480px,94vw)}
+.score{font-size:20px;margin:8px 0;color:#ffd76a}
+.turn{font-size:22px;font-weight:700;margin:10px 0;min-height:30px}
+.turn .danger{color:#ff5a3c}
+.cyl{width:190px;height:190px;margin:10px auto;transition:transform .8s cubic-bezier(.2,.7,.3,1)}
+.cyl.spinning{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(720deg)}}
+.chamber{fill:#3a3a3a;stroke:#c9a86a;stroke-width:3}
+.chamber.used{fill:#191919;stroke:#6b5a3a}
+.log{font-size:15px;color:#e8c88a;min-height:44px;margin:8px 0;line-height:1.5}
+.duelers{display:flex;justify-content:space-between;width:min(480px,94vw);margin:6px 0}
+.dueler{width:46%;padding:10px;border-radius:12px;background:rgba(0,0,0,.4);border:2px solid transparent}
+.dueler.me{border-color:#ffd76a;box-shadow:0 0 18px rgba(255,215,106,.5)}
+.dueler .face{font-size:56px;line-height:1}
+.dueler .nm{font-size:16px;font-weight:700;margin-top:4px}
+.dueler .st{font-size:13px;color:#e8c88a}
+.gunself{font-size:15px;color:#ffb347;margin-top:6px}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,2px)}}
+.flash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,60,20,.85),rgba(255,0,0,.35) 60%,transparent);z-index:50;pointer-events:none;opacity:0}
+.flash.on{animation:flash .5s}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.smoke{font-size:40px;opacity:0}
+.smoke.on{animation:smoke 1.6s forwards}
+@keyframes smoke{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:.9}100%{opacity:0;transform:translateY(-46px) scale(1.8)}}
+.supportBtn{position:fixed;right:14px;bottom:14px;z-index:40;padding:10px 16px;font-size:15px;font-weight:700;color:#2a1a05;background:linear-gradient(#ffd76a,#e8a93c);border:2px solid #8a5a1e;border-radius:24px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.muteBtn{position:fixed;right:14px;top:14px;z-index:40;padding:8px 13px;font-size:15px;background:rgba(0,0,0,.55);color:#ffd76a;border:1px solid #ffd76a;border-radius:20px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modalBox{background:#fff8ea;color:#2a1a05;border-radius:16px;padding:20px;width:min(560px,94vw);max-height:88vh;overflow:auto;text-align:center}
+.modalBox h2{font-size:22px;margin-bottom:4px}
+.modalBox p{font-size:14px;color:#7a5a2a;margin-bottom:12px}
+.qrs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.qr{flex:1;min-width:200px}
+.qr img{width:100%;max-width:240px;border:1px solid #ddd;border-radius:10px;cursor:pointer}
+.qr .lb{font-size:16px;font-weight:700;margin:6px 0}
+.qr a{display:inline-block;margin-top:6px;padding:8px 16px;background:#07c160;color:#fff;border-radius:20px;font-size:14px;text-decoration:none}
+.qr a.alipay{background:#1677ff}
+.bigQR{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:70;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+.bigQR.open{display:flex}
+.bigQR img{max-width:92vw;max-height:70vh;border-radius:12px}
+.bigQR a{margin-top:14px;padding:10px 22px;background:#07c160;color:#fff;border-radius:22px;text-decoration:none;font-size:16px}
+.closeX{margin-top:14px;padding:9px 22px;background:#333;color:#fff;border:none;border-radius:20px;font-size:15px;cursor:pointer}
+.aiPick{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.aiCard{width:140px;padding:16px 8px;background:rgba(0,0,0,.45);border:2px solid rgba(255,215,106,.4);border-radius:14px;cursor:pointer}
+.aiCard .face{font-size:48px}
+.aiCard .nm{font-size:17px;font-weight:700;margin-top:6px}
+.aiCard .ds{font-size:13px;color:#e8c88a;margin-top:4px}
+.endTitle{font-size:44px;color:#ffd76a;text-shadow:0 0 20px rgba(255,150,0,.6);margin-bottom:10px}
+.note{font-size:13px;color:#c9a86a;margin-top:18px;line-height:1.6}
+.heart{font-size:15px;color:#ff8a7a;min-height:20px}
+</style>
+</head>
+<body>
+<div class="dust" id="dust"></div>
+<div class="flash" id="flash"></div>
+<button class="muteBtn" id="muteBtn" onclick="toggleMute()">🔊 声音开</button>
+<button class="supportBtn" id="supportBtn" onclick="openSupport()">❤️ 支持作者</button>
+
+<!-- 首页 -->
+<div class="screen active" id="scrHome">
+  <h1>牛仔对决</h1>
+  <div class="subtitle">黄昏荒漠小镇 · 两个牛仔 · 一把左轮</div>
+  <div class="tag">6个弹巢 · 1发子弹 · 谁扣到那一发，谁就输</div>
+  <button class="btn" onclick="showAI()">🤠 人机对决</button>
+  <button class="btn" onclick="startLocal()">👥 双人对决（同屏）</button>
+  <div class="note">子弹藏在哪只有系统知道，画面上绝不露出也不暗示。<br>轮到你时可选打 1～5 发，扣到那一发就输，先赢 3 局算赢。<br>这是Muse做的游戏</div>
+</div>
+
+<!-- 选AI对手 -->
+<div class="screen" id="scrAI">
+  <h1 style="font-size:38px">选一个对手</h1>
+  <div class="aiPick" id="aiPick"></div>
+  <button class="btn ghost" onclick="show('scrHome')">返回</button>
+</div>
+
+<!-- 对决 -->
+<div class="screen" id="scrDuel">
+  <div class="score" id="scoreLine"></div>
+  <div class="duelers">
+    <div class="dueler" id="boxA"><div class="face">🤠</div><div class="nm" id="nameA"></div><div class="st" id="stA"></div></div>
+    <div class="dueler" id="boxB"><div class="face">😎</div><div class="nm" id="nameB"></div><div class="st" id="stB"></div></div>
+  </div>
+  <div class="turn" id="turnLine"></div>
+  <div class="heart" id="heartLine"></div>
+  <svg class="cyl" id="cyl" viewBox="0 0 200 200">
+    <circle cx="100" cy="100" r="96" fill="#222" stroke="#c9a86a" stroke-width="4"/>
+    <circle cx="100" cy="100" r="34" fill="#111" stroke="#c9a86a" stroke-width="3"/>
+    <g id="chambers"></g>
+  </svg>
+  <div class="gunself" id="gunLine">🔫 枪口对准自己</div>
+  <div class="smoke" id="smoke">💨</div>
+  <div class="log" id="logLine">弹巢已装好，子弹藏在哪没人知道……</div>
+  <div class="shotbtns" id="shotBtns"></div>
+  <button class="btn ghost" id="nextRoundBtn" style="display:none" onclick="nextRound()">下一局</button>
+  <button class="btn ghost" id="backHomeBtn" style="display:none" onclick="show('scrHome')">回首页</button>
+</div>
+
+<!-- 结算 -->
+<div class="screen" id="scrEnd">
+  <div class="endTitle" id="endTitle">你赢了！</div>
+  <div class="score" id="endScore"></div>
+  <div class="subtitle" id="endSub"></div>
+  <button class="btn" onclick="rematch()">再来一局</button>
+  <button class="btn ghost" onclick="show('scrHome')">回首页</button>
+  <div class="note">这是Muse做的游戏</div>
+</div>
+
+<!-- 支持作者 -->
+<div class="modal" id="supportModal">
+  <div class="modalBox">
+    <h2>❤️ 支持作者</h2>
+    <p>喜欢这个游戏，就扫码支持一下作者吧，两个码都能用</p>
+    <div class="qrs">
+      <div class="qr"><div class="lb">支付宝</div><img src="alipay.jpg" alt="支付宝收款码" onclick="enlarge('alipay.jpg','支付宝收款码')"><br><a class="alipay" href="alipay.jpg" download="支付宝收款码.jpg">💾 保存收款码</a></div>
+      <div class="qr"><div class="lb">微信支付</div><img src="wechat.png" alt="微信支付收款码" onclick="enlarge('wechat.png','微信支付收款码')"><br><a href="wechat.png" download="微信支付收款码.png">💾 保存收款码</a></div>
+    </div>
+    <p style="margin-top:12px">点一张码可以放大看，长按图片也能保存到相册再扫</p>
+    <button class="closeX" onclick="closeSupport()">关闭</button>
+  </div>
+</div>
+<div class="bigQR" id="bigQR">
+  <img id="bigQRImg" src="" alt="收款码">
+  <a id="bigQRDl" href="" download="">💾 保存收款码图片</a>
+  <button class="closeX" onclick="closeBig()">返回</button>
+</div>
+
+<script>
+"use strict";
+// ---------- 音效 (WebAudio 合成，无外部音频) ----------
+let AC=null, muted=false, heartTimer=null;
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); } if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(freq,dur,type,vol,when){ if(muted) return; try{ const c=ac(),o=c.createOscillator(),g=c.createGain(); o.type=type||'sine'; o.frequency.value=freq; g.gain.setValueAtTime(vol||.2,c.currentTime+(when||0)); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+(when||0)+dur); o.connect(g).connect(c.destination); o.start(c.currentTime+(when||0)); o.stop(c.currentTime+(when||0)+dur);}catch(e){} }
+function noise(dur,vol,freq){ if(muted) return; try{ const c=ac(),len=c.sampleRate*dur,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); const s=c.createBufferSource(); s.buffer=buf; const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=freq||1200; const g=c.createGain(); g.gain.value=vol||.5; s.connect(f).connect(g).connect(c.destination); s.start(); }catch(e){} }
+function sClick(){ noise(.06,.35,4000); tone(1800,.05,'square',.06); }
+function sSpin(){ noise(.5,.22,2500); tone(900,.4,'triangle',.05); }
+function sShot(){ noise(.5,.9,900); tone(90,.5,'sine',.55); tone(55,.7,'sine',.4,.05); setTimeout(()=>{ if(!muted) noise(.4,.25,700); },180); }
+function sWin(){ [523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.2,i*.12)); }
+function sLose(){ [220,174,146,110].forEach((f,i)=>tone(f,.4,'sawtooth',.12,i*.16)); }
+function sHeart(){ if(muted) return; tone(55,.14,'sine',.5); setTimeout(()=>tone(50,.12,'sine',.4),140); }
+function startHeart(){ stopHeart(); heartTimer=setInterval(sHeart,900); }
+function stopHeart(){ if(heartTimer){ clearInterval(heartTimer); heartTimer=null; } }
+function toggleMute(){ muted=!muted; document.getElementById('muteBtn').textContent=muted?'🔇 声音关':'🔊 声音开'; if(muted) stopHeart(); else startHeart(); }
+
+// ---------- 尘土 ----------
+(function(){ const d=document.getElementById('dust'); for(let i=0;i<22;i++){ const s=document.createElement('i'); const sz=2+Math.random()*5; s.style.width=sz+'px'; s.style.height=sz+'px'; s.style.left=Math.random()*100+'%'; s.style.animationDuration=(9+Math.random()*14)+'s'; s.style.animationDelay=(Math.random()*14)+'s'; d.appendChild(s);} })();
+
+// ---------- 工具 ----------
+const $=id=>document.getElementById(id);
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); $('supportBtn').style.display=(id==='scrDuel')?'none':'block'; }
+function openSupport(){ $('supportModal').classList.add('open'); }
+function closeSupport(){ $('supportModal').classList.remove('open'); }
+function enlarge(src,alt){ $('bigQRImg').src=src; $('bigQRImg').alt=alt; $('bigQRDl').href=src; $('bigQRDl').download=alt; $('bigQR').classList.add('open'); }
+function closeBig(){ $('bigQR').classList.remove('open'); }
+
+// ---------- 对局状态 ----------
+const AIS=[
+ {name:'独眼杰克',face:'🤠',desc:'稳重老手，胆子不大',risk:.35},
+ {name:'快枪老李',face:'😎',desc:'爱赌一把，经常打三四发',risk:.6},
+ {name:'荒漠玫瑰',face:'💃',desc:'心跳越快她越敢赌',risk:.8},
+];
+let mode='ai', aiIdx=0, P=['你','电脑'], score=[0,0], round=1, turn=0, order=[], ptr=0, busy=false, over=false;
+let names=['你','电脑'];
+
+function showAI(){ const w=$('aiPick'); w.innerHTML=''; AIS.forEach((a,i)=>{ const d=document.createElement('div'); d.className='aiCard'; d.innerHTML='<div class="face">'+a.face+'</div><div class="nm">'+a.name+'</div><div class="ds">'+a.desc+'</div>'; d.onclick=()=>startGame('ai',i); w.appendChild(d); }); show('scrAI'); }
+function startLocal(){ startGame('local',0); }
+function startGame(m,idx){ mode=m; aiIdx=idx; score=[0,0]; round=1;
+ if(m==='ai'){ names=['你',AIS[idx].name]; } else { names=['玩家一','玩家二']; }
+ show('scrDuel'); newRound(); }
+function rematch(){ score=[0,0]; round=1; show('scrDuel'); newRound(); }
+
+function newRound(){
+ over=false; busy=false; $('nextRoundBtn').style.display='none'; $('backHomeBtn').style.display='none';
+ // 洗牌：6 个弹巢随机排布，子弹在其中一个
+ order=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
+ // 保证随机性：子弹位置完全随机
+ ptr=0; turn=(round%2===1)?0:1; // 轮流先手
+ drawCyl(); updateScore(); $('logLine').textContent='第 '+round+' 局开始，弹巢已装好，子弹藏在哪没人知道……';
+ $('heartLine').textContent='💓 心跳加速中……'; startHeart(); updateTurn(); sSpin();
+ $('cyl').classList.add('spinning'); setTimeout(()=>$('cyl').classList.remove('spinning'),750);
+ if(mode==='ai' && turn===1) setTimeout(aiTurn,1100);
+}
+function drawCyl(){
+ const g=$('chambers'); g.innerHTML='';
+ for(let i=0;i<6;i++){ const a=(i/6)*Math.PI*2-Math.PI/2, x=100+62*Math.cos(a), y=100+62*Math.sin(a);
+  const used=i<ptr; const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',20);
+  c.setAttribute('class','chamber'+(used?' used':'')); g.appendChild(c); }
+}
+function remaining(){ return 6-ptr; }
+function updateScore(){ $('scoreLine').textContent='第 '+round+' 局 · 比分 '+names[0]+' '+score[0]+' : '+score[1]+' '+names[1]+'（先赢 3 局获胜）';
+ $('nameA').textContent=names[0]; $('nameB').textContent=names[1];
+ $('stA').textContent=score[0]+' 胜'; $('stB').textContent=score[1]+' 胜'; }
+function updateTurn(){
+ $('boxA').classList.toggle('me',turn===0); $('boxB').classList.toggle('me',turn===1);
+ const who=names[turn];
+ $('turnLine').innerHTML='轮到 <span class="danger">'+who+'</span> 了 · 🔫 枪口对准自己';
+ $('gunLine').textContent='🔫 '+who+' 把枪口对准自己';
+ renderShots();
+}
+function survival(k){ const r=remaining(); if(k>=r) return 0; return Math.round((r-k)/r*100); }
+function renderShots(){
+ const w=$('shotBtns'); w.innerHTML='';
+ if(over||busy) return;
+ const humanTurn = mode==='local' || turn===0;
+ if(!humanTurn){ w.innerHTML='<div style="color:#e8c88a">电脑正在想打几发……</div>'; return; }
+ for(let k=1;k<=5;k++){ const b=document.createElement('button'); b.className='shotbtn';
+  const dis=k>remaining(); b.disabled=dis;
+  b.innerHTML='打'+k+'发<small>活下来 '+survival(k)+'%</small>';
+  b.onclick=()=>fireShots(k); w.appendChild(b); }
+}
+function aiChoose(){
+ const r=remaining(), a=AIS[aiIdx];
+ let k=1; const roll=Math.random();
+ if(roll<a.risk){ k=Math.min(r,3+Math.floor(Math.random()*3)); } // 3~5
+ else { k=Math.min(r,1+Math.floor(Math.random()*2)); } // 1~2
+ return Math.max(1,Math.min(r,k));
+}
+function aiTurn(){
+ if(over) return;
+ const k=aiChoose();
+ $('logLine').textContent=names[1]+' 决定打 '+k+' 发……';
+ setTimeout(()=>fireShots(k),900);
+}
+function fireShots(k){
+ if(busy||over) return;
+ busy=true; renderShots();
+ const who=names[turn]; let i=0;
+ $('logLine').textContent=who+' 把枪口对准自己，开始扣扳机……';
+ function one(){
+  if(i>=k){ // 这一轮选的发数打完了，都没响
+   $('logLine').textContent=who+' 打了 '+k+' 发都没响，松了口气……';
+   busy=false; drawCyl();
+   turn=1-turn; updateTurn();
+   if(mode==='ai' && turn===1) setTimeout(aiTurn,1000);
+   return;
+  }
+  i++;
+  setTimeout(()=>{
+   $('cyl').classList.add('spinning'); setTimeout(()=>$('cyl').classList.remove('spinning'),300);
+   if(isBullet(ptr)){
+    // 中弹
+    ptr++; drawCyl(); sShot(); stopHeart();
+    document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'),400);
+    const f=$('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    const s=$('smoke'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
+    $('logLine').textContent='💥 砰！'+who+' 扣到了那一发子弹！';
+    busy=false; endRound(1-turn);
+   } else {
+    ptr++; drawCyl(); sClick();
+    $('logLine').textContent=who+' 第 '+i+' 发：咔哒，空的……';
+    setTimeout(one,650);
+   }
+  },350);
+ }
+ // 子弹位置：order 数组里值为 0 的那个下标
+ function isBullet(p){ return order[p]===0; }
+ one();
+}
+function endRound(winner){
+ over=true; stopHeart(); score[winner]++;
+ updateScore(); renderShots();
+ if(score[winner]>=3){
+  setTimeout(()=>{ sWin(); $('endTitle').textContent=names[winner]+' 赢了！'; $('endScore').textContent='最终比分 '+names[0]+' '+score[0]+' : '+score[1]+' '+names[1];
+   $('endSub').textContent= winner===0?'恭喜，胆子够大，运气也够好！':'别灰心，再来一局，说不定下一发就轮到对方了。'; show('scrEnd'); },1200);
+ } else {
+  $('turnLine').textContent=names[winner]+' 赢下第 '+round+' 局';
+  $('nextRoundBtn').style.display='block'; $('backHomeBtn').style.display='block';
+  if(winner===0) sWin(); else sLose();
+ }
+}
+function nextRound(){ round++; newRound(); }
+// 兜底：防止 order 里子弹位判定被误读——子弹固定在 order 值为 0 的位置
+document.addEventListener('click',()=>{ try{ ac(); }catch(e){} },{once:true});
+</script>
+</body>
+</html>
